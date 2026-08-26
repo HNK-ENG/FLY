@@ -52,6 +52,7 @@ class Product(models.Model):
     )
     image_url = models.URLField(max_length=500, db_column="imageUrl")
     stock_count = models.PositiveIntegerField(default=0, db_column="stockCount")
+    sales_volume = models.PositiveIntegerField(default=0, db_column="salesVolume")
     is_deleted = models.BooleanField(default=False, db_column="isDeleted")
     created_date = models.DateTimeField(auto_now_add=True, db_column="createdDate")
     updated_date = models.DateTimeField(auto_now=True, db_column="updatedDate")
@@ -65,6 +66,7 @@ class Product(models.Model):
             models.Index(fields=["sub_category", "is_deleted"]),
             models.Index(fields=["is_deleted", "created_date"]),
             models.Index(fields=["name"]),
+            models.Index(fields=["sales_volume"]),
         ]
 
     def __str__(self):

@@ -14,33 +14,23 @@ VALID_BASED_ON = {BASED_ON_MAIN_PRODUCT, BASED_ON_SUB_PRODUCT}
 def _top_selling_queryset():
     return (
         Product.objects.active()
-        .annotate(
-            total_sold=Coalesce(
-                Sum("order_items__quantity", filter=Q(order_items__order__status="completed")),
-                0,
-            )
-        )
         .select_related("sub_category__main_category")
-        .order_by("-total_sold", "name")
+        .order_by("-sales_volume", "name")
     )
 
 
 def get_top_selling_products(based_on: str, category_ids: list[int], limit: int | None = None):
     queryset = _top_selling_queryset()
-    results = {}
 
-    for category_id in category_ids:
-        if based_on == BASED_ON_MAIN_PRODUCT:
-            filtered = queryset.filter(sub_category__main_category_id=category_id)
-        else:
-            filtered = queryset.filter(sub_category_id=category_id)
+    if based_on == BASED_ON_MAIN_PRODUCT:
+        queryset = queryset.filter(sub_category__main_category_id__in=category_ids)
+    else:
+        queryset = queryset.filter(sub_category_id__in=category_ids)
 
-        if limit is not None:
-            filtered = filtered[:limit]
+    if limit is not None:
+        queryset = queryset[:limit]
 
-        results[str(category_id)] = list(filtered)
-
-    return results
+    return list(queryset)
 
 
 def get_recommendations(product_ids: list[int] | None = None, limit: int | None = 4):

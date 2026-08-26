@@ -80,6 +80,7 @@ The `Product` table stores the details of individual products.
 | `subCategoryId` | ID of the corresponding subcategory |
 | `imageUrl` | URL/reference to the product image |
 | `stockCount` | Available stock quantity |
+| `salesVolume` | the total amount sold so far |
 | `isDeleted` | Indicates whether the product is soft-deleted |
 | `createdDate` | Product creation date |
 | `updatedDate` | Last modification date |
@@ -156,24 +157,27 @@ Example response:
 
 ## 5.2 Fetch Products 
 
-When the user selects a subcategory, such as **Frocks**, all products belonging to that subcategory should be displayed.
+### GET `/api/products`
 
-The product API should also support the filtering and sorting query parameters described below. These parameters should be optional, allowing the API to return either the default product list or a filtered and sorted list.
+Returns products filtered by category or subcategory, with optional price filtering and sorting. **Either `category` or `subcategory` must be provided.** Pagination is mandatory, with **40 products per page**.
 
-For example:
+**Query parameters:**
+
+* `category` — Category ID. Either `category` or `subcategory` is required.
+* `subcategory` — Subcategory ID. Either `category` or `subcategory` is required.
+* `priceRange` — Optional price range in `min|max` format (e.g., `2.59%7C50.37`).
+* `sortBy` — Optional sorting field: `price`, `createdDate`, `salesVolume`, or `name`.
+* `sortOrder` — Optional sort direction: `asc` or `desc`. When `sortBy=salesVolume` (popularity), `sortOrder` is always `desc`.
+* `page` — **Required** page number, starting from `1`.
+
+**Example:**
 
 ```text
-GET /api/products/?subcategory=1&priceRange=2.59%7C50.37&sortBy=price&sortOrder=desc&page=1
+GET /api/products?subcategory=1&priceRange=2.59%7C50.37&sortBy=price&sortOrder=desc&page=1
 ```
 
-In this example:
+Filtering is applied before sorting and pagination.
 
-* `subcategory=1` — Returns only products belonging to subcategory ID `1` (e.g., Frocks).
-* `priceRange=2.59%7C50.37` — Filters the products based on the price range from **2.59 to 50.37**. The `%7C` represents the `|` character.
-* `sortBy=price` — Sorts the products based on their price.
-* `sortOrder=desc` — Sorts the products in **descending order**, from the highest price to the lowest price.
-
-`page=1`, Pagination should be implemented because each subcategory may contain a large number of products.(page is a mandatory param)
 
 The API should return **40 products per page**.
 
@@ -205,38 +209,35 @@ Each product object should contain:
 
 ## 5.3 Product Search API
 
-The application should provide an API for searching products based on a user-provided search query.
+### GET `/api/products/search/`
 
-A product should be considered relevant if the search term appears in one or more of the following fields:
+Searches products based on the `q` parameter. The search is performed against **product name, product description, subcategory name, and main category name**. Pagination is mandatory, with **40 products per page**.
 
-* Product name
-* Product description
-* Subcategory name
-* Main category name
+**Query parameters:**
 
-The API should also support the following optional query parameters:
+* `q` — **Required** search query.
+* `priceRange` — Optional price range in `min|max` format (e.g., `2.59%7C50.37`).
+* `sortBy` — Optional sorting field: `price`, `createdDate`, `salesVolume`, or `name`.
+* `sortOrder` — Optional sort direction: `asc` or `desc`. When `sortBy=salesVolume`, `sortOrder` is always `desc`.
+* `page` — **Required** page number, starting from `1`.
+
+**Examples:**
+
 ```text
-GET /api/products/search-results/?q=frock&priceRange=2.59%7C50.37&sortBy=price&sortOrder=desc&page=1
+GET /api/products/search/?q=frock&page=1
+GET /api/products/search/?q=frock&page=2
+GET /api/products/search/?q=frock&priceRange=2.59%7C50.37&sortBy=price&sortOrder=desc&page=1
 ```
 
-In this example:
-
-* `q=frock` — Searches for products related to the term **"frock"**. The search should be performed against the product name, product description, subcategory name, and main category name.
-* `priceRange=2.59%7C50.37` — Filters the results to products priced between **2.59 and 50.37**. The `%7C` represents the `|` character.
-* `sortBy=price` — Sorts the results based on the product price.
-* `sortOrder=desc` — Sorts the results in **descending order**, from the highest price to the lowest price.
-
-The `priceRange`, `sortBy`, and `sortOrder` parameters should be optional. If they are not provided, the API should return the relevant search results using the default sorting and filtering behavior.
-
-`page=1`The search API should support pagination because a search query may return a large number of products.(page is a mandatory param)
+Filtering is applied before sorting and pagination. If `priceRange`, `sortBy`, or `sortOrder` is not provided, the API uses the default filtering and sorting behavior(latest product comes first).
 
 The API should return **40 products per page**.
 
 For example:
 
 ```text
-GET /api/products/search-results/?q=frock&page=1
-GET /api/products/search-results/?q=frock&page=2
+GET /api/products/search/?q=frock&page=1
+GET /api/products/search/?q=frock&page=2
 ```
 
 The first request returns products **1–40**, while the second request returns products **41–80**.
@@ -313,31 +314,41 @@ Example:
 ---
 
 
-## 5.5 Fetch Top-Selling Products by Main Category
+## 5.5 Fetch Top-Selling Products
 
-In the top-selling products fetch API, there should be three query parameters: basedOn, limit, and ids.
+### GET `/api/products/top-selling`
 
-The basedOn parameter should contain only two possible values: mainProduct and subProduct. If basedOn is set to mainProduct and a limit value is provided, return the products based on the main product IDs until the specified limit is reached. In the response, order the product objects in descending order based on their sales volume (i.e., the total amount sold so far).
+Returns top-selling products based on the specified product type. Products are ordered by **sales volume in descending order** (highest sales first).
 
-The same logic should apply to subProduct. If the limit value is not provided, return all available products.
+**Query parameters:**
 
-For example:
+* `basedOn` — **Required**. Determines the product type: `mainProduct` or `subProduct`.
+* `ids` — **Required**. Comma-separated list of main product IDs or sub-product IDs, depending on `basedOn`.
+* `limit` — Optional maximum number of products to return. If not provided, all matching products are returned.
+
+When `basedOn=mainProduct`, products are selected based on the provided main product IDs. When `basedOn=subProduct`, the same logic is applied using the provided sub-product IDs.
+
+**Examples:**
 
 ```text
-GET /api/products/top-selling/?limit=4
+GET /api/products/top-selling?basedOn=mainProduct&ids=1,2,3&limit=2
+GET /api/products/top-selling?basedOn=subProduct&ids=10,20,30
 ```
 
-Each product object should contain:
+The response contains product objects ordered by sales volume in descending order:
 
 ```json
 {
-  "id": 1,
-  "name": "Summer Frock",
-  "price": 49.99,
-  "imageUrl": "..."
+  "products": [
+    {
+      "id": 1,
+      "name": "Summer Frock",
+      "price": 49.99,
+      "imageUrl": "..."
+    }
+  ]
 }
 ```
-
 ---
 
 ## 5.6 Personalized / Category-Based Best-Selling Products

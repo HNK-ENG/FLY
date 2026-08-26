@@ -158,3 +158,18 @@ class Command(BaseCommand):
                     quantity=random.randint(1, 5),
                     price=product.price,
                 )
+
+        self.stdout.write("Updating product sales volumes...")
+        from django.db.models import OuterRef, Subquery, Sum
+        from django.db.models.functions import Coalesce
+
+        sales_subquery = OrderItem.objects.filter(
+            product_id=OuterRef('pk'),
+            order__status=Order.Status.COMPLETED
+        ).values('product_id').annotate(
+            total=Sum('quantity')
+        ).values('total')
+
+        Product.objects.all().update(
+            sales_volume=Coalesce(Subquery(sales_subquery), 0)
+        )
