@@ -5,8 +5,8 @@ set -euo pipefail
 # starts the docker compose services, runs migrations, and seeds sample data.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$BACKEND_DIR"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_ROOT"
 
 echo "Starting FLY backend services..."
 docker compose up -d --build

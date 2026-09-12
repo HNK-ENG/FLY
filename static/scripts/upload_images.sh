@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # Uploads product images to S3 and writes the resulting public URL back into
-# the matching JSON file under backend/data/.
+# the matching JSON file under data/.
 #
-# For each backend/data/<category>.json, images are read from
-# backend/static/<category>/ (searched recursively, so nested folders like
+# For each data/<category>.json, images are read from
+# static/<category>/ (searched recursively, so nested folders like
 # static/herren/jeans/ work the same as a flat static/damen/ folder).
 # Images are sorted by path and paired with JSON records in order; only as
 # many images as there are records are uploaded. Each upload gets a random
@@ -20,10 +20,10 @@ set -euo pipefail
 #   ./upload_images.sh [--force]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-DATA_DIR="$BACKEND_DIR/data"
-STATIC_DIR="$BACKEND_DIR/static"
-ENV_FILE="$BACKEND_DIR/.env"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+DATA_DIR="$PROJECT_ROOT/data"
+STATIC_DIR="$PROJECT_ROOT/static"
+ENV_FILE="$PROJECT_ROOT/.env"
 
 FORCE=false
 if [[ "${1:-}" == "--force" ]]; then

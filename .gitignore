@@ -1,3 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+staticfiles/
+*.sqlite3
+.pytest_cache/
+.mypy_cache/
 .idea/
 .vscode/
 .DS_Store
+static/*
+!static/scripts
+.env.example

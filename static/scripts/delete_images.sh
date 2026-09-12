@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Deletes all objects under one or more category prefixes in the S3 bucket
 # (e.g. s3://bucket/damen/) and resets image_url back to "" for the matching
-# records in backend/data/<category>.json, so the upload script can be
+# records in data/<category>.json, so the upload script can be
 # re-run cleanly afterward.
 #
 # Usage:
@@ -12,14 +12,14 @@ set -euo pipefail
 #   ./delete_images.sh --dry-run <category>   # list what would be deleted, delete nothing
 #   ./delete_images.sh --yes <category>       # skip the confirmation prompt
 #
-# <category> must match the basename of an existing backend/data/<category>.json
+# <category> must match the basename of an existing data/<category>.json
 # file - this is a safety check against typos, since the argument becomes the
 # S3 prefix that gets recursively deleted.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-DATA_DIR="$BACKEND_DIR/data"
-ENV_FILE="$BACKEND_DIR/.env"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+DATA_DIR="$PROJECT_ROOT/data"
+ENV_FILE="$PROJECT_ROOT/.env"
 
 DRY_RUN=false
 SKIP_CONFIRM=false

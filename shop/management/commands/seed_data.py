@@ -46,7 +46,7 @@ REQUIRED_PRODUCT_FIELDS = {
 
 
 class Command(BaseCommand):
-    help = "Seed database with categories, sample orders, and products loaded from backend/data/*.json."
+    help = "Seed database with categories, sample orders, and products loaded from data/*.json."
 
     def add_arguments(self, parser):
         parser.add_argument(
