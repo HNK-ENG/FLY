@@ -2,9 +2,15 @@ import uuid
 
 from django.db import models
 
+# Fixed namespace for deriving deterministic category ids via uuid5, so the
+# same category name always gets the same id on every environment (local,
+# CI, prod) instead of a fresh random uuid4 each time a DB is (re)seeded.
+# This must never change - changing it would change every category id.
+CATEGORY_NAMESPACE = uuid.UUID("4dd9ada2-2433-43a5-9609-e4e566f9e8f8")
+
 
 class MainProductCategory(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id = models.UUIDField(primary_key=True, editable=False)
     name = models.CharField(max_length=100, unique=True)
 
     class Meta:
@@ -12,12 +18,17 @@ class MainProductCategory(models.Model):
         verbose_name_plural = "main product categories"
         ordering = ["name"]
 
+    def save(self, *args, **kwargs):
+        if not self.id:
+            self.id = uuid.uuid5(CATEGORY_NAMESPACE, self.name)
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.name
 
 
 class SubProductCategory(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id = models.UUIDField(primary_key=True, editable=False)
     name = models.CharField(max_length=100)
     main_category = models.ForeignKey(
         MainProductCategory,
@@ -34,6 +45,11 @@ class SubProductCategory(models.Model):
         indexes = [
             models.Index(fields=["main_category"], name="subcat_main_category_idx"),
         ]
+
+    def save(self, *args, **kwargs):
+        if not self.id:
+            self.id = uuid.uuid5(CATEGORY_NAMESPACE, f"{self.main_category.name}:{self.name}")
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.main_category.name} - {self.name}"
