@@ -1,3 +1,4 @@
+import uuid
 from decimal import Decimal, InvalidOperation
 from drf_spectacular.utils import extend_schema, OpenApiParameter
 from rest_framework import status, viewsets
@@ -42,8 +43,8 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
     @extend_schema(
         parameters=[
-            OpenApiParameter(name='category', description='Category ID', required=False, type=int),
-            OpenApiParameter(name='subcategory', description='Subcategory ID', required=False, type=int),
+            OpenApiParameter(name='category', description='Category ID (UUID)', required=False, type=str),
+            OpenApiParameter(name='subcategory', description='Subcategory ID (UUID)', required=False, type=str),
             OpenApiParameter(name='priceRange', description='Price range in min|max format (e.g. 2.59|50.37)', required=False, type=str),
             OpenApiParameter(name='sortBy', description='Sort by: price, createdDate, salesVolume, name', required=False, type=str),
             OpenApiParameter(name='sortOrder', description='Sort order: asc, desc', required=False, type=str),
@@ -327,9 +328,9 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     def recommendations(self, request):
         product_ids_param = request.query_params.get("product_ids", "")
         product_ids = [
-            int(pid.strip())
+            pid.strip()
             for pid in product_ids_param.split(",")
-            if pid.strip().isdigit()
+            if self._is_valid_uuid(pid.strip())
         ] or None
 
         limit = self._parse_optional_limit(request.query_params.get("limit"), default=4)
@@ -346,15 +347,23 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(serializer.data)
 
     @staticmethod
-    def _parse_ids(value):
+    def _is_valid_uuid(value):
+        try:
+            uuid.UUID(value)
+            return True
+        except (ValueError, AttributeError, TypeError):
+            return False
+
+    @classmethod
+    def _parse_ids(cls, value):
         category_ids = []
         invalid_ids = []
         for part in value.split(","):
             part = part.strip()
             if not part:
                 continue
-            if part.isdigit():
-                category_ids.append(int(part))
+            if cls._is_valid_uuid(part):
+                category_ids.append(part)
             else:
                 invalid_ids.append(part)
         return category_ids, invalid_ids

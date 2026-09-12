@@ -8,31 +8,26 @@ import io
 def get_s3_client():
     return boto3.client(
         "s3",
-        endpoint_url=f"{'https' if settings.MINIO_USE_SSL else 'http'}://{settings.MINIO_ENDPOINT}",
-        aws_access_key_id=settings.MINIO_ROOT_USER,
-        aws_secret_access_key=settings.MINIO_ROOT_PASSWORD,
+        aws_access_key_id=settings.AWS_ACCESS_KEY_ID or None,
+        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY or None,
+        region_name=settings.AWS_S3_REGION_NAME,
         config=Config(signature_version="s3v4"),
-        region_name="us-east-1",
     )
 
 
-def ensure_bucket_exists():
-    client = get_s3_client()
-    bucket = settings.MINIO_BUCKET
-    existing = client.list_buckets().get("Buckets", [])
-    if not any(b["Name"] == bucket for b in existing):
-        client.create_bucket(Bucket=bucket)
-
-
 def build_public_url(object_key: str) -> str:
-    return f"{settings.MINIO_PUBLIC_URL.rstrip('/')}/{settings.MINIO_BUCKET}/{object_key}"
+    if settings.AWS_S3_PUBLIC_URL:
+        return f"{settings.AWS_S3_PUBLIC_URL.rstrip('/')}/{object_key}"
+    return (
+        f"https://{settings.AWS_STORAGE_BUCKET_NAME}.s3."
+        f"{settings.AWS_S3_REGION_NAME}.amazonaws.com/{object_key}"
+    )
 
 
 def upload_image(object_key: str, image_bytes: bytes, content_type: str = "image/jpeg") -> str:
     client = get_s3_client()
-    ensure_bucket_exists()
     client.put_object(
-        Bucket=settings.MINIO_BUCKET,
+        Bucket=settings.AWS_STORAGE_BUCKET_NAME,
         Key=object_key,
         Body=image_bytes,
         ContentType=content_type,

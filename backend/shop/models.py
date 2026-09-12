@@ -1,19 +1,23 @@
+import uuid
+
 from django.db import models
 
 
 class MainProductCategory(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=100, unique=True)
 
     class Meta:
         db_table = "main_product_category"
         verbose_name_plural = "main product categories"
-        ordering = ["id"]
+        ordering = ["name"]
 
     def __str__(self):
         return self.name
 
 
 class SubProductCategory(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=100)
     main_category = models.ForeignKey(
         MainProductCategory,
@@ -25,10 +29,10 @@ class SubProductCategory(models.Model):
     class Meta:
         db_table = "sub_product_category"
         verbose_name_plural = "sub product categories"
-        ordering = ["id"]
+        ordering = ["name"]
         unique_together = [("name", "main_category")]
         indexes = [
-            models.Index(fields=["main_category"]),
+            models.Index(fields=["main_category"], name="subcat_main_category_idx"),
         ]
 
     def __str__(self):
@@ -41,6 +45,7 @@ class ProductQuerySet(models.QuerySet):
 
 
 class Product(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -63,10 +68,10 @@ class Product(models.Model):
         db_table = "product"
         ordering = ["-created_date"]
         indexes = [
-            models.Index(fields=["sub_category", "is_deleted"]),
-            models.Index(fields=["is_deleted", "created_date"]),
-            models.Index(fields=["name"]),
-            models.Index(fields=["sales_volume"]),
+            models.Index(fields=["sub_category", "is_deleted"], name="product_subcat_del_idx"),
+            models.Index(fields=["is_deleted", "created_date"], name="product_del_created_idx"),
+            models.Index(fields=["name"], name="product_name_idx"),
+            models.Index(fields=["sales_volume"], name="product_sales_volume_idx"),
         ]
 
     def __str__(self):
@@ -83,6 +88,7 @@ class Order(models.Model):
         COMPLETED = "completed", "Completed"
         CANCELLED = "cancelled", "Cancelled"
 
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created_date = models.DateTimeField(auto_now_add=True, db_column="createdDate")
     status = models.CharField(
         max_length=20,
@@ -99,6 +105,7 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.ForeignKey(
         Order,
         on_delete=models.CASCADE,
@@ -117,8 +124,8 @@ class OrderItem(models.Model):
     class Meta:
         db_table = "order_item"
         indexes = [
-            models.Index(fields=["product"]),
-            models.Index(fields=["order"]),
+            models.Index(fields=["product"], name="order_item_product_idx"),
+            models.Index(fields=["order"], name="order_item_order_idx"),
         ]
 
     def __str__(self):

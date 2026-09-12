@@ -1,4 +1,6 @@
-# Generated manually for initial schema
+# Generated manually for initial schema (UUID primary keys)
+
+import uuid
 
 import django.db.models.deletion
 from django.db import migrations, models
@@ -14,19 +16,19 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="MainProductCategory",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ("name", models.CharField(max_length=100, unique=True)),
             ],
             options={
                 "verbose_name_plural": "main product categories",
                 "db_table": "main_product_category",
-                "ordering": ["id"],
+                "ordering": ["name"],
             },
         ),
         migrations.CreateModel(
             name="Order",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ("created_date", models.DateTimeField(auto_now_add=True, db_column="createdDate")),
                 ("status", models.CharField(
                     choices=[("pending", "Pending"), ("completed", "Completed"), ("cancelled", "Cancelled")],
@@ -42,7 +44,7 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="SubProductCategory",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ("name", models.CharField(max_length=100)),
                 ("main_category", models.ForeignKey(
                     db_column="mainCategoryId",
@@ -54,19 +56,20 @@ class Migration(migrations.Migration):
             options={
                 "verbose_name_plural": "sub product categories",
                 "db_table": "sub_product_category",
-                "ordering": ["id"],
+                "ordering": ["name"],
                 "unique_together": {("name", "main_category")},
             },
         ),
         migrations.CreateModel(
             name="Product",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ("name", models.CharField(max_length=255)),
                 ("description", models.TextField()),
                 ("price", models.DecimalField(decimal_places=2, max_digits=10)),
                 ("image_url", models.URLField(db_column="imageUrl", max_length=500)),
                 ("stock_count", models.PositiveIntegerField(db_column="stockCount", default=0)),
+                ("sales_volume", models.PositiveIntegerField(db_column="salesVolume", default=0)),
                 ("is_deleted", models.BooleanField(db_column="isDeleted", default=False)),
                 ("created_date", models.DateTimeField(auto_now_add=True, db_column="createdDate")),
                 ("updated_date", models.DateTimeField(auto_now=True, db_column="updatedDate")),
@@ -85,7 +88,7 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="OrderItem",
             fields=[
-                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ("quantity", models.PositiveIntegerField()),
                 ("price", models.DecimalField(decimal_places=2, max_digits=10)),
                 ("order", models.ForeignKey(
@@ -107,11 +110,11 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="subproductcategory",
-            index=models.Index(fields=["main_category"], name="sub_product_mainCat_8a1f0d_idx"),
+            index=models.Index(fields=["main_category"], name="subcat_main_category_idx"),
         ),
         migrations.AddIndex(
             model_name="product",
-            index=models.Index(fields=["sub_category", "is_deleted"], name="product_subCat_del_idx"),
+            index=models.Index(fields=["sub_category", "is_deleted"], name="product_subcat_del_idx"),
         ),
         migrations.AddIndex(
             model_name="product",
@@ -120,6 +123,10 @@ class Migration(migrations.Migration):
         migrations.AddIndex(
             model_name="product",
             index=models.Index(fields=["name"], name="product_name_idx"),
+        ),
+        migrations.AddIndex(
+            model_name="product",
+            index=models.Index(fields=["sales_volume"], name="product_sales_volume_idx"),
         ),
         migrations.AddIndex(
             model_name="orderitem",

@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Brings up everything needed to run the FLY backend locally: builds and
+# starts the docker compose services, runs migrations, and seeds sample data.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKEND_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$BACKEND_DIR"
+
 echo "Starting FLY backend services..."
 docker compose up -d --build
 
@@ -10,11 +17,10 @@ sleep 5
 echo "Running migrations..."
 docker compose exec backend python manage.py migrate
 
-echo "Seeding sample data (this may take several minutes)..."
+echo "Seeding sample data..."
 docker compose exec backend python manage.py seed_data
 
 echo ""
 echo "FLY backend is ready!"
 echo "  API:     http://localhost:8000/api/"
 echo "  Swagger: http://localhost:8000/api/docs/"
-echo "  MinIO:   http://localhost:9001 (minioadmin / minioadmin123)"

@@ -7,7 +7,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
     DEBUG=(bool, False),
-    MINIO_USE_SSL=(bool, False),
 )
 
 environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
@@ -103,9 +102,11 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
-MINIO_ENDPOINT = env("MINIO_ENDPOINT", default="localhost:9000")
-MINIO_ROOT_USER = env("MINIO_ROOT_USER", default="minioadmin")
-MINIO_ROOT_PASSWORD = env("MINIO_ROOT_PASSWORD", default="minioadmin123")
-MINIO_BUCKET = env("MINIO_BUCKET", default="product-images")
-MINIO_USE_SSL = env("MINIO_USE_SSL")
-MINIO_PUBLIC_URL = env("MINIO_PUBLIC_URL", default="http://localhost:9000")
+# AWS S3 - same bucket is used from local dev and production.
+AWS_ACCESS_KEY_ID = env("AWS_ACCESS_KEY_ID", default="")
+AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY", default="")
+AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", default="eu-central-1")
+AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME", default="fly-product-images")
+# Optional: set to a CloudFront domain later to serve images through a CDN
+# instead of directly from S3. Leave blank to use the standard S3 URL.
+AWS_S3_PUBLIC_URL = env("AWS_S3_PUBLIC_URL", default="")

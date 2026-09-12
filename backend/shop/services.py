@@ -19,7 +19,7 @@ def _top_selling_queryset():
     )
 
 
-def get_top_selling_products(based_on: str, category_ids: list[int], limit: int | None = None):
+def get_top_selling_products(based_on: str, category_ids: list[str], limit: int | None = None):
     queryset = _top_selling_queryset()
 
     if based_on == BASED_ON_MAIN_PRODUCT:
@@ -33,7 +33,7 @@ def get_top_selling_products(based_on: str, category_ids: list[int], limit: int 
     return list(queryset)
 
 
-def get_recommendations(product_ids: list[int] | None = None, limit: int | None = 4):
+def get_recommendations(product_ids: list[str] | None = None, limit: int | None = 4):
     if not product_ids:
         landing_ids = list(
             MainProductCategory.objects.filter(name__in=LANDING_MAIN_CATEGORY_NAMES)

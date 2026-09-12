@@ -1,11 +1,15 @@
+import json
 import random
 from decimal import Decimal
+from pathlib import Path
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils.dateparse import parse_datetime
 
 from shop.models import MainProductCategory, Order, OrderItem, Product, SubProductCategory
-from shop.storage import generate_placeholder_image, upload_image
 
 MAIN_CATEGORIES = {
     "Damen": [
@@ -33,39 +37,41 @@ MAIN_CATEGORIES = {
     ],
 }
 
-ADJECTIVES = [
-    "Classic", "Premium", "Essential", "Modern", "Vintage", "Comfort",
-    "Elegant", "Casual", "Sport", "Urban", "Soft", "Lightweight",
-]
+DATA_DIR = Path(settings.BASE_DIR) / "data"
 
-PRODUCTS_PER_SUBCATEGORY = 50
+REQUIRED_PRODUCT_FIELDS = {
+    "name", "description", "price", "sub_category",
+    "stock_count", "sales_volume", "is_deleted", "image_url",
+}
 
 
 class Command(BaseCommand):
-    help = "Seed database with categories, products, images, and sample orders."
+    help = "Seed database with categories, sample orders, and products loaded from backend/data/*.json."
 
     def add_arguments(self, parser):
         parser.add_argument(
-            "--skip-images",
+            "--skip-orders",
             action="store_true",
-            help="Skip uploading images to MinIO (uses placeholder URLs).",
-        )
-        parser.add_argument(
-            "--products-per-subcategory",
-            type=int,
-            default=PRODUCTS_PER_SUBCATEGORY,
-            help="Number of products to create per subcategory.",
+            help="Skip generating sample orders and recomputing sales volume.",
         )
 
     def handle(self, *args, **options):
-        skip_images = options["skip_images"]
-        products_per_sub = options["products_per_subcategory"]
+        skip_orders = options["skip_orders"]
 
-        self.stdout.write("Seeding categories and products...")
+        # Committed on its own, separate from product loading below: category
+        # names/ids are stable across reruns (get_or_create matches by name),
+        # so this is safe to run repeatedly and lets you look up real
+        # SubProductCategory ids for the JSON files even if product loading
+        # below then fails validation.
+        self.stdout.write("Seeding categories...")
+        self._seed_categories()
+
+        self.stdout.write(f"Loading products from {DATA_DIR}...")
         with transaction.atomic():
-            self._seed_categories()
-            products = self._seed_products(products_per_sub, skip_images)
-            self._seed_orders(products)
+            products = self._seed_products()
+
+            if not skip_orders:
+                self._seed_orders(products)
 
         self.stdout.write(self.style.SUCCESS("Seed data created successfully."))
 
@@ -78,71 +84,75 @@ class Command(BaseCommand):
                     main_category=main_category,
                 )
 
-    def _seed_products(self, products_per_sub, skip_images):
+    def _seed_products(self):
+        json_files = sorted(DATA_DIR.glob("*.json"))
+        if not json_files:
+            raise CommandError(f"No JSON files found in {DATA_DIR}")
+
         all_products = []
-        subcategories = SubProductCategory.objects.select_related("main_category").all()
+        for json_file in json_files:
+            category = json_file.stem
+            records = json.loads(json_file.read_text())
+            self.stdout.write(f"  {category}: {len(records)} record(s)")
 
-        for subcategory in subcategories:
-            self.stdout.write(f"  Creating products for {subcategory}...")
-            for index in range(1, products_per_sub + 1):
-                adjective = random.choice(ADJECTIVES)
-                name = f"{adjective} {subcategory.name} {index:03d}"
-                description = (
-                    f"A {adjective.lower()} {subcategory.name.lower()} from our "
-                    f"{subcategory.main_category.name} collection. Designed for everyday "
-                    "comfort and style."
-                )
-                price = Decimal(str(round(random.uniform(9.99, 199.99), 2)))
-                stock_count = random.randint(5, 150)
-                object_key = (
-                    f"{subcategory.main_category.name.lower()}/"
-                    f"{subcategory.name.lower().replace(' ', '-').replace(chr(39), '')}/"
-                    f"product-{index:03d}.jpg"
-                )
-
-                if skip_images:
-                    from django.conf import settings
-                    image_url = (
-                        f"{settings.MINIO_PUBLIC_URL.rstrip('/')}/"
-                        f"{settings.MINIO_BUCKET}/{object_key}"
-                    )
-                else:
-                    color = (
-                        random.randint(160, 230),
-                        random.randint(160, 230),
-                        random.randint(160, 230),
-                    )
-                    image_bytes = generate_placeholder_image(label=name)
-                    try:
-                        image_url = upload_image(object_key, image_bytes)
-                    except Exception as exc:
-                        self.stdout.write(
-                            self.style.WARNING(
-                                f"    MinIO upload failed for {object_key}: {exc}. Using URL placeholder."
-                            )
-                        )
-                        from django.conf import settings
-                        image_url = (
-                            f"{settings.MINIO_PUBLIC_URL.rstrip('/')}/"
-                            f"{settings.MINIO_BUCKET}/{object_key}"
-                        )
-
-                product, _ = Product.objects.update_or_create(
-                    name=name,
-                    sub_category=subcategory,
-                    defaults={
-                        "description": description,
-                        "price": price,
-                        "image_url": image_url,
-                        "stock_count": stock_count,
-                        "is_deleted": False,
-                    },
-                )
+            for index, record in enumerate(records, start=1):
+                product = self._load_product(category, index, record)
                 all_products.append(product)
 
         return all_products
 
+    def _load_product(self, category, index, record):
+        missing = REQUIRED_PRODUCT_FIELDS - record.keys()
+        if missing:
+            raise CommandError(
+                f"{category}.json record #{index} is missing field(s): {', '.join(sorted(missing))}"
+            )
+
+        try:
+            sub_category = SubProductCategory.objects.get(pk=record["sub_category"])
+        except (SubProductCategory.DoesNotExist, ValueError, ValidationError) as exc:
+            raise CommandError(
+                f"{category}.json record #{index} ('{record['name']}') has sub_category "
+                f"'{record['sub_category']}', which doesn't match any SubProductCategory id. "
+                "Look up the real id (e.g. via the admin, or "
+                "'SubProductCategory.objects.filter(name=\"Jeans\", main_category__name=\"Damen\")' "
+                "in 'manage.py shell') and update the JSON file."
+            ) from exc
+
+        product, _ = Product.objects.update_or_create(
+            name=record["name"],
+            sub_category=sub_category,
+            defaults={
+                "description": record["description"],
+                "price": Decimal(str(record["price"])),
+                "image_url": record.get("image_url") or "",
+                "stock_count": record["stock_count"],
+                "sales_volume": record["sales_volume"],
+                "is_deleted": record["is_deleted"],
+            },
+        )
+
+        # created_date/updated_date are auto_now_add/auto_now, so save() above
+        # always overwrote them with now() - apply the JSON's values via a
+        # queryset update, which bypasses that auto-now handling.
+        timestamps = {}
+        if record.get("created_date"):
+            created_date = parse_datetime(record["created_date"])
+            if created_date:
+                timestamps["created_date"] = created_date
+        if record.get("updated_date"):
+            updated_date = parse_datetime(record["updated_date"])
+            if updated_date:
+                timestamps["updated_date"] = updated_date
+        if timestamps:
+            Product.objects.filter(pk=product.pk).update(**timestamps)
+
+        return product
+
     def _seed_orders(self, products):
+        if not products:
+            return
+
         self.stdout.write("Creating sample orders for sales data...")
         OrderItem.objects.all().delete()
         Order.objects.all().delete()
@@ -150,7 +160,7 @@ class Command(BaseCommand):
         sample_products = random.sample(products, min(len(products), 500))
         for _ in range(200):
             order = Order.objects.create(status=Order.Status.COMPLETED)
-            order_products = random.sample(sample_products, k=random.randint(1, 4))
+            order_products = random.sample(sample_products, k=random.randint(1, min(4, len(sample_products))))
             for product in order_products:
                 OrderItem.objects.create(
                     order=order,

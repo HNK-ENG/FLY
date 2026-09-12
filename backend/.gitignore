@@ -10,3 +10,7 @@ staticfiles/
 .mypy_cache/
 .idea/
 .vscode/
+static/*
+!static/scripts
+.env.example
+.idea/*
