@@ -5,8 +5,8 @@ from shop.models import MainProductCategory, Order, OrderItem, Product, SubProdu
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ("id", "email", "phone_number", "is_active", "is_staff", "date_joined")
-    search_fields = ("email", "phone_number")
+    list_display = ("id", "email", "phone_number", "recovery_phone_number", "is_active", "is_staff", "date_joined")
+    search_fields = ("email", "phone_number", "recovery_phone_number")
     exclude = ("password",)
 
 

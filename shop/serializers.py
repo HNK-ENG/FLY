@@ -31,6 +31,7 @@ class SignupSerializer(serializers.ModelSerializer):
         fields = (
             "email",
             "phone_number",
+            "recovery_phone_number",
             "street_name",
             "house_number",
             "postal_code",

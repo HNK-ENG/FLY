@@ -37,6 +37,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(unique=True)
     phone_number = models.CharField(max_length=20, db_column="phoneNumber")
+    recovery_phone_number = models.CharField(max_length=20, blank=True, db_column="recoveryPhoneNumber")
     street_name = models.CharField(max_length=255, db_column="streetName")
     house_number = models.CharField(max_length=20, db_column="houseNumber")
     postal_code = models.CharField(max_length=20, db_column="postalCode")
