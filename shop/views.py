@@ -1,17 +1,31 @@
 import uuid
 from decimal import Decimal, InvalidOperation
 from drf_spectacular.utils import extend_schema, OpenApiParameter
+from django.core import signing
+from django.db import transaction
 from rest_framework import status, viewsets
+from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
 
-from shop.models import MainProductCategory, Product, SubProductCategory
+from shop import auth_service
+from shop.models import MainProductCategory, Order, OrderItem, Product, SubProductCategory, User
 from shop.pagination import ProductPagination, StandardResultsSetPagination
 from shop.serializers import (
+    CheckoutSerializer,
+    LoginLinkResponseSerializer,
+    LoginSerializer,
     MainProductCategorySerializer,
+    OrderSerializer,
     ProductDetailSerializer,
     ProductListSerializer,
+    SignupSerializer,
     SubProductCategorySerializer,
+    VerifyResponseSerializer,
+    VerifySerializer,
 )
 from shop import services
 
@@ -379,3 +393,188 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             return limit
         except (TypeError, ValueError):
             return None
+
+
+class SignupView(APIView):
+    """Creates a new user account and returns a login link.
+
+    No email is sent yet - the link is returned directly in the response.
+    Once an email server is set up, this link will be emailed instead.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_signup"
+
+    @extend_schema(
+        tags=["Auth"],
+        request=SignupSerializer,
+        responses={201: LoginLinkResponseSerializer},
+        description="Creates a new user account and returns a login link. "
+        "No email is sent yet - the link is returned directly in the response.",
+    )
+    def post(self, request):
+        serializer = SignupSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+
+        token = auth_service.generate_magic_link_token(user)
+        login_link = request.build_absolute_uri(f"/api/auth/verify/?token={token}")
+        return Response(
+            {
+                "message": "Account created. An email will be sent with this link once "
+                "email sending is set up. For now, use the link below to log in.",
+                "loginLink": login_link,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class LoginView(APIView):
+    """Sends a login link for an existing user.
+
+    No email is sent yet - the link is returned directly in the response.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_login"
+
+    @extend_schema(
+        tags=["Auth"],
+        request=LoginSerializer,
+        responses={200: LoginLinkResponseSerializer},
+        description="Sends a login link for an existing user. "
+        "No email is sent yet - the link is returned directly in the response.",
+    )
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"].lower().strip()
+
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            return Response(
+                {"error": True, "message": "No account found for this email. Please sign up first."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        token = auth_service.generate_magic_link_token(user)
+        login_link = request.build_absolute_uri(f"/api/auth/verify/?token={token}")
+        return Response(
+            {
+                "message": "An email will be sent with this link once email sending is "
+                "set up. For now, use the link below to log in.",
+                "loginLink": login_link,
+            }
+        )
+
+
+class VerifyView(APIView):
+    """Turns a login link's token into an auth token the client can use."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_verify"
+
+    @extend_schema(
+        tags=["Auth"],
+        parameters=[
+            OpenApiParameter(name="token", description="Token from the login link", required=True, type=str),
+        ],
+        responses={200: VerifyResponseSerializer},
+        description="Turns the token from a login link into an auth token. "
+        "Send the returned token as 'Authorization: Token <token>' on later requests.",
+    )
+    def get(self, request):
+        serializer = VerifySerializer(data={"token": request.query_params.get("token")})
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            user_id = auth_service.verify_magic_link_token(serializer.validated_data["token"])
+        except signing.SignatureExpired:
+            return Response(
+                {"error": True, "message": "This login link has expired. Please request a new one."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except signing.BadSignature:
+            return Response(
+                {"error": True, "message": "This login link is not valid."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            user = User.objects.get(pk=user_id, is_active=True)
+        except User.DoesNotExist:
+            return Response(
+                {"error": True, "message": "This account is not available."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        auth_token, _ = Token.objects.get_or_create(user=user)
+        return Response({"token": auth_token.key, "userId": str(user.id), "email": user.email})
+
+
+class CheckoutView(APIView):
+    """Creates an order for the logged in user, with order items for each product."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        tags=["Checkout"],
+        request=CheckoutSerializer,
+        responses={201: OrderSerializer},
+        description="Creates an order for the logged in user. Requires "
+        "'Authorization: Token <token>' header from the verify API.",
+    )
+    def post(self, request):
+        serializer = CheckoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user_id = serializer.validated_data["user_id"]
+        if user_id != request.user.id:
+            return Response(
+                {"error": True, "message": "You can only check out for your own account."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        items_data = serializer.validated_data["items"]
+        product_ids = [item["product_id"] for item in items_data]
+        products = Product.objects.active().in_bulk(product_ids)
+
+        missing_ids = [str(pid) for pid in product_ids if pid not in products]
+        if missing_ids:
+            return Response(
+                {"error": True, "message": f"Product(s) not found: {', '.join(missing_ids)}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        for item in items_data:
+            product = products[item["product_id"]]
+            if product.stock_count < item["quantity"]:
+                return Response(
+                    {
+                        "error": True,
+                        "message": f"Not enough stock for '{product.name}'. "
+                        f"Available: {product.stock_count}, requested: {item['quantity']}.",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        with transaction.atomic():
+            order = Order.objects.create(user=request.user)
+            for item in items_data:
+                product = products[item["product_id"]]
+                quantity = item["quantity"]
+                OrderItem.objects.create(
+                    order=order,
+                    product=product,
+                    quantity=quantity,
+                    price=product.price,
+                )
+                product.stock_count -= quantity
+                product.sales_volume += quantity
+                product.save(update_fields=["stock_count", "sales_volume"])
+
+        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)

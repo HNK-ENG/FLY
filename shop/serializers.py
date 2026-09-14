@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from shop.models import MainProductCategory, Product, SubProductCategory
+from shop.models import MainProductCategory, Order, OrderItem, Product, SubProductCategory, User
 from shop.utils import camelize
 
 
@@ -20,6 +20,81 @@ class ProductListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ("id", "name", "image_url", "price")
+
+    def to_representation(self, instance):
+        return camelize(super().to_representation(instance))
+
+
+class SignupSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            "email",
+            "phone_number",
+            "street_name",
+            "house_number",
+            "postal_code",
+            "country",
+        )
+
+    def validate_email(self, value):
+        value = value.lower().strip()
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError(
+                "An account with this email already exists. Please log in instead."
+            )
+        return value
+
+    def create(self, validated_data):
+        return User.objects.create_user(**validated_data)
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class VerifySerializer(serializers.Serializer):
+    token = serializers.CharField()
+
+
+class LoginLinkResponseSerializer(serializers.Serializer):
+    message = serializers.CharField()
+    loginLink = serializers.CharField()
+
+
+class VerifyResponseSerializer(serializers.Serializer):
+    token = serializers.CharField()
+    userId = serializers.CharField()
+    email = serializers.EmailField()
+
+
+class CheckoutItemSerializer(serializers.Serializer):
+    product_id = serializers.UUIDField()
+    quantity = serializers.IntegerField(min_value=1)
+
+
+class CheckoutSerializer(serializers.Serializer):
+    user_id = serializers.UUIDField()
+    items = CheckoutItemSerializer(many=True)
+
+    def validate_items(self, value):
+        if not value:
+            raise serializers.ValidationError("At least one item is required.")
+        return value
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderItem
+        fields = ("id", "product", "quantity", "price")
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+        fields = ("id", "user", "status", "created_date", "items")
 
     def to_representation(self, instance):
         return camelize(super().to_representation(instance))
