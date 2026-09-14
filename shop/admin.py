@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from shop.models import MainProductCategory, Order, OrderItem, Product, SubProductCategory
+from shop.models import MainProductCategory, Order, OrderItem, Product, SubProductCategory, User
+
+
+@admin.register(User)
+class UserAdmin(admin.ModelAdmin):
+    list_display = ("id", "email", "phone_number", "is_active", "is_staff", "date_joined")
+    search_fields = ("email", "phone_number")
+    exclude = ("password",)
 
 
 @admin.register(MainProductCategory)
@@ -30,5 +37,5 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("id", "status", "created_date")
+    list_display = ("id", "user", "status", "created_date")
     inlines = [OrderItemInline]
