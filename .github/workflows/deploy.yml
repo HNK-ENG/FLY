@@ -22,3 +22,8 @@ jobs:
             git reset --hard origin/main
             docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
             docker image prune -f
+
+            echo ""
+            echo "Waiting for services to settle..."
+            sleep 10
+            ./scripts/fly_status.sh -f docker-compose.yml -f docker-compose.prod.yml
