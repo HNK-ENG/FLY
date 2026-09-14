@@ -16,7 +16,6 @@ from shop.models import MainProductCategory, Order, OrderItem, Product, SubProdu
 from shop.pagination import ProductPagination, StandardResultsSetPagination
 from shop.serializers import (
     CheckoutSerializer,
-    LoginLinkResponseSerializer,
     LoginSerializer,
     MainProductCategorySerializer,
     OrderSerializer,
@@ -24,6 +23,7 @@ from shop.serializers import (
     ProductListSerializer,
     SignupSerializer,
     SubProductCategorySerializer,
+    TokenResponseSerializer,
     VerifyResponseSerializer,
     VerifySerializer,
 )
@@ -396,10 +396,11 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class SignupView(APIView):
-    """Creates a new user account and returns a login link.
+    """Creates a new user account and returns a login token.
 
-    No email is sent yet - the link is returned directly in the response.
-    Once an email server is set up, this link will be emailed instead.
+    No email is sent yet - the token is returned directly in the response.
+    Once an email server is set up, a login link built from this token will
+    be emailed instead.
     """
 
     permission_classes = [AllowAny]
@@ -409,9 +410,9 @@ class SignupView(APIView):
     @extend_schema(
         tags=["Auth"],
         request=SignupSerializer,
-        responses={201: LoginLinkResponseSerializer},
-        description="Creates a new user account and returns a login link. "
-        "No email is sent yet - the link is returned directly in the response.",
+        responses={201: TokenResponseSerializer},
+        description="Creates a new user account and returns a login token. "
+        "No email is sent yet - the token is returned directly in the response.",
     )
     def post(self, request):
         serializer = SignupSerializer(data=request.data)
@@ -419,21 +420,13 @@ class SignupView(APIView):
         user = serializer.save()
 
         token = auth_service.generate_magic_link_token(user)
-        login_link = request.build_absolute_uri(f"/api/auth/verify/?token={token}")
-        return Response(
-            {
-                "message": "Account created. An email will be sent with this link once "
-                "email sending is set up. For now, use the link below to log in.",
-                "loginLink": login_link,
-            },
-            status=status.HTTP_201_CREATED,
-        )
+        return Response({"token": token}, status=status.HTTP_201_CREATED)
 
 
 class LoginView(APIView):
-    """Sends a login link for an existing user.
+    """Sends a login token for an existing user.
 
-    No email is sent yet - the link is returned directly in the response.
+    No email is sent yet - the token is returned directly in the response.
     """
 
     permission_classes = [AllowAny]
@@ -443,9 +436,9 @@ class LoginView(APIView):
     @extend_schema(
         tags=["Auth"],
         request=LoginSerializer,
-        responses={200: LoginLinkResponseSerializer},
-        description="Sends a login link for an existing user. "
-        "No email is sent yet - the link is returned directly in the response.",
+        responses={200: TokenResponseSerializer},
+        description="Sends a login token for an existing user. "
+        "No email is sent yet - the token is returned directly in the response.",
     )
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -461,14 +454,7 @@ class LoginView(APIView):
             )
 
         token = auth_service.generate_magic_link_token(user)
-        login_link = request.build_absolute_uri(f"/api/auth/verify/?token={token}")
-        return Response(
-            {
-                "message": "An email will be sent with this link once email sending is "
-                "set up. For now, use the link below to log in.",
-                "loginLink": login_link,
-            }
-        )
+        return Response({"token": token})
 
 
 class VerifyView(APIView):

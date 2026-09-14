@@ -58,9 +58,8 @@ class VerifySerializer(serializers.Serializer):
     token = serializers.CharField()
 
 
-class LoginLinkResponseSerializer(serializers.Serializer):
-    message = serializers.CharField()
-    loginLink = serializers.CharField()
+class TokenResponseSerializer(serializers.Serializer):
+    token = serializers.CharField()
 
 
 class VerifyResponseSerializer(serializers.Serializer):
