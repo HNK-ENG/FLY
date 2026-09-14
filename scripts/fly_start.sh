@@ -17,9 +17,6 @@ sleep 5
 echo "Running migrations..."
 docker compose exec backend python manage.py migrate
 
-echo "Seeding sample data..."
-docker compose exec backend python manage.py seed_data
-
 echo ""
 echo "FLY backend is ready!"
 echo "  API:     http://localhost:8000/api/"
