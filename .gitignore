@@ -13,6 +13,5 @@ staticfiles/
 .DS_Store
 static/*
 !static/scripts
-.env.example
 command.md
 .claude

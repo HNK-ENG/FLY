@@ -1,98 +1,140 @@
 # FLY E-Commerce Backend
 
-Django REST API backend for the FLY e-commerce platform (Phase 1).
+Django REST API backend for the FLY e-commerce platform. The Kelly Felder micro frontends use it.
 
 ## Tech Stack
 
-- Python / Django 5
+- Python 3.12 / Django 5
 - Django REST Framework
-- PostgreSQL
-- MinIO (open-source S3-compatible image storage)
+- PostgreSQL 16
 - Docker & Docker Compose
-- Swagger via drf-spectacular
 
-## Quick Start
+## Quick Start (development environment)
+
+1. Create the `.env` file from `.env.example`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Set `CORS_ALLOWED_ORIGINS` to the frontend origins that call the API (e.g. `http://localhost:5173`) and `FRONTEND_BASE_URL` to the shell's URL. 
+
+2. Start the services and run the migrations:
+
+   ```bash
+   chmod +x scripts/*.sh
+   ./scripts/fly_start.sh
+   ```
+
+Other scripts:
 
 ```bash
-cd backend
-chmod +x scripts/*.sh
-./scripts/start.sh
+./scripts/fly_status.sh            # show the services; prints logs of any that aren't running
+./scripts/fly_stop.sh              # stop and remove the containers, keep the database
+./scripts/fly_stop.sh --volumes    # also delete the database volume
 ```
 
-Or manually:
+### Or manually (development environment)
 
-```bash
-cd backend
-docker compose up -d --build
-docker compose exec backend python manage.py migrate
-docker compose exec backend python manage.py seed_data
-```
+1. Create the `.env` file from `.env.example`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Start the services. The backend runs the migrations when it starts:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Seed the sample data:
+
+   ```bash
+   docker compose exec backend python manage.py seed_categories
+   docker compose exec backend python manage.py seed_products
+   ```
+
+- API: http://localhost:8000/api/
+- Swagger UI: http://localhost:8000/api/docs/
+- OpenAPI schema: http://localhost:8000/api/schema/
+
 
 ## API Endpoints
 
+Endpoints marked **Auth** need the header `Authorization: Token <token>`. The token comes from `GET /api/auth/verify/`.
+
+### Categories
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/products/top-selling/?basedOn=mainProduct&ids=1,2,3&limit=4` | Top-selling products per main category ID |
-| GET | `/api/products/top-selling/?basedOn=subProduct&ids=1,5&limit=10` | Top-selling products per subcategory ID |
-| GET | `/api/products/top-selling/?basedOn=mainProduct&ids=1` | All top-selling products for main category 1 (no limit) |
-| GET | `/api/categories/{id}/subcategories/` | Subcategories for a main category |
-| GET | `/api/products/?subcategory=1` | Products by subcategory (paginated) |
-| GET | `/api/products/search/?q=frock` | Search products (paginated) |
+| GET | `/api/categories/` | All main categories |
+| GET | `/api/categories/{id}/` | One main category |
+| GET | `/api/categories/{id}/subcategories/` | Subcategories of a main category |
+
+### Products
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/products/?category={id}&page=1` | Products of a main category (paginated) |
+| GET | `/api/products/?subcategory={id}&page=1` | Products of a subcategory (paginated) |
+| GET | `/api/products/search-results/?q=jeans&page=1` | Search all products (paginated) |
 | GET | `/api/products/{id}/` | Full product details |
-| GET | `/api/products/recommendations/?product_ids=1,2&limit=4` | Recommendations based on session products |
+| GET | `/api/products/top-selling/?basedOn=mainProduct&ids={id},{id}&limit=4` | Top sellers per main category |
+| GET | `/api/products/top-selling/?basedOn=subProduct&ids={id}&limit=10` | Top sellers per subcategory |
+| GET | `/api/products/recommendations/?product_ids={id},{id}&limit=4` | Recommendations based on the given products |
 
-## Documentation
+The product lists also take:
 
-- OpenAPI schema: http://localhost:8000/api/schema/
-- Swagger UI: http://localhost:8000/api/docs/
+- `search`: text to filter by (category and subcategory lists only)
+- `priceRange=min|max`, e.g. `2.59|50.37`
+- `sortBy`: `price`, `createdDate`, `salesVolume` or `name`
+- `sortOrder`: `asc` or `desc`
 
-## Image Storage
+Each page holds 4 products. The response is `{currentPage, totalPages, totalProducts, products}`.
 
-Product images are stored in **MinIO** (not in PostgreSQL). URLs are saved in the `imageUrl` field.
+### Auth
 
-- MinIO API: http://localhost:9000
-- MinIO Console: http://localhost:9001
-- Default credentials: `minioadmin` / `minioadmin123`
+Login works with login links (no passwords). No email is sent yet: the link is returned in the response as `loginUrl`.
 
-Setup MinIO bucket manually:
+| Method | Endpoint | Body | Description |
+|--------|----------|------|-------------|
+| POST | `/api/auth/signup/` | `email`, `phone_number`, `recovery_phone_number`, `street_name`, `house_number`, `postal_code`, `country`, `returnTo` | Creates an account and returns a login link |
+| POST | `/api/auth/login/` | `email`, `returnTo` | Returns a login link for an existing account (404 if there is none) |
+| GET | `/api/auth/verify/?token=...` | | Exchanges the login link token for `{token, userId, email}` |
 
-```bash
-./scripts/setup_minio.sh
-./scripts/upload_images.sh
-```
+The auth endpoints are rate limited. The limits come from `THROTTLE_AUTH_SIGNUP`, `THROTTLE_AUTH_LOGIN` and `THROTTLE_AUTH_VERIFY` (defaults `5/hour`, `10/hour` and `20/hour`).
 
-## Sample Data
+### Account (Auth)
 
-The seed command creates:
+| Method | Endpoint | Body | Description |
+|--------|----------|------|-------------|
+| GET | `/api/users/?userId={id}` | | The user's details |
+| GET | `/api/orders/?userId={id}` | | The user's orders |
+| POST | `/api/checkout/` | `user_id`, `items: [{product_id, quantity}]` | Places an order |
 
-- 5 main categories (Damen, Herren, Kinder, Home, Beauty)
-- Subcategories for each main category
-- 50 products per subcategory with images
-- Sample orders for top-selling calculations
+### Cart (Auth)
 
-```bash
-docker compose exec backend python manage.py seed_data
-docker compose exec backend python manage.py seed_data --skip-images  # faster, no MinIO upload
-```
+| Method | Endpoint | Body | Description |
+|--------|----------|------|-------------|
+| GET | `/api/cart/` | | The cart items |
+| POST | `/api/cart/items/` | `productId`, `quantity` | Adds a product, or adds to its quantity |
+| PATCH | `/api/cart/items/{productId}/` | `quantity` | Sets the quantity |
+| DELETE | `/api/cart/items/{productId}/` | | Removes the product |
+| POST | `/api/cart/merge/` | `items: [{productId, quantity}]` | Adds a guest cart to the account cart at login |
 
-## Development
+### Favorites (Auth)
 
-```bash
-cd backend
-cp .env.example .env
-docker compose up
-```
+| Method | Endpoint | Body | Description |
+|--------|----------|------|-------------|
+| GET | `/api/favorites/` | | The favorite products |
+| POST | `/api/favorites/{productId}/` | | Adds a favorite |
+| DELETE | `/api/favorites/{productId}/` | | Removes a favorite |
+| POST | `/api/favorites/merge/` | `productIds: [...]` | Adds a guest's favorites to the account at login |
 
-Environment variables are loaded from `.env`. See `.env.example` for available options.
+## Note: E2E test stack and production images
 
-`CORS_ALLOWED_ORIGINS` (comma-separated full origins) lists the browser
-frontends allowed to call the API cross-origin. It defaults to empty (no
-cross-origin access), so set it for local frontend dev, e.g.
-`CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4101`, and to the
-real frontend origin(s) in production.
+**E2E tests.** The frontend e2e tests (`kelly-felder/e2e`) need a fixed, known database. For this there is test data in `data/test/` and a separate compose file, `docker-compose.test.yml`. It runs its own service and its own test database (`fly_shop_test`, API on port 8001) next to the dev stack, and seeds the test categories, test products and the test user.
 
-`FRONTEND_BASE_URL` is the frontend's base URL (default
-`http://localhost:5173`). The login and signup APIs use it to build the login
-link: `{FRONTEND_BASE_URL}/30724/login/verify?token=...&returnTo=...`.
 
-## test
+**Production images.** In production, product images are stored in an Amazon S3 bucket. Each product's `imageUrl` holds the image's URL. The bucket is set with the `AWS_*` variables in `.env`.
