@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Slim Fit High-Waist Jeans",
+    "description": "A slim fit jean with a high-rise waist that flatters every silhouette. Made from stretch denim for all-day comfort.",
+    "price": 49.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 42,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Skinny Ankle Jeans",
+    "description": "Cropped at the ankle with a body-hugging skinny fit, perfect for pairing with heels or sneakers.",
+    "price": 44.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 87,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Classic Straight Leg Jeans",
+    "description": "A timeless straight leg cut in mid-wash denim that goes with everything in your wardrobe.",
+    "price": 54.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 15,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Wide Leg Jeans",
+    "description": "Relaxed wide leg jeans with a flowy fit from hip to hem for a modern, effortless look.",
+    "price": 59.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 63,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Bootcut Jeans",
+    "description": "A subtle flare from the knee down gives these bootcut jeans a flattering, retro-inspired shape.",
+    "price": 52.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 120,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Mom Jeans",
+    "description": "High-waisted mom jeans with a relaxed fit through the hip and thigh, tapering slightly at the ankle.",
+    "price": 47.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 8,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Flare Jeans",
+    "description": "Fitted through the hip and thigh with a dramatic flare from the knee, styled for a 70s-inspired look.",
+    "price": 56.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 54,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Cropped Straight Jeans",
+    "description": "A cropped straight leg jean with a raw hem finish, sitting just above the ankle.",
+    "price": 45.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 99,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Distressed Boyfriend Jeans",
+    "description": "Relaxed boyfriend fit jeans with light distressing at the knees for an effortlessly cool look.",
+    "price": 51.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 31,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  },
+  {
+    "name": "Stretch Comfort Jeans",
+    "description": "Soft stretch denim engineered for maximum comfort without sacrificing a tailored look.",
+    "price": 48.99,
+    "sub_category": "4ae1835b-ac14-544d-8df4-c7dde1000c99",
+    "stock_count": 5,
+    "sales_volume": 76,
+    "is_deleted": false,
+    "created_date": "2026-09-12T00:00:00Z",
+    "updated_date": "2026-09-12T00:00:00Z",
+    "image_url": ""
+  }
+]

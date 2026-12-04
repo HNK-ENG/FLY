@@ -88,6 +88,10 @@ AUTH_USER_MODEL = "shop.User"
 # How many days a login stays valid before the user has to log in again.
 AUTH_TOKEN_EXPIRY_DAYS = 30
 
+# TEST ONLY: turns on the endpoints in shop/test_api.py that delete users and
+# orders. Only docker-compose.test.yml sets it; never enable it elsewhere.
+ENABLE_TEST_API = env.bool("ENABLE_TEST_API", default=False)
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

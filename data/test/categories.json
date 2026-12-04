@@ -1,0 +1,63 @@
+{
+  "Damen": [
+    "Dresses",
+    "Jackets",
+    "Tops & T-Shirts",
+    "Jeans",
+    "Denim",
+    "Shorts",
+    "Trousers",
+    "Skirts",
+    "Blouses",
+    "Hoodies & Sweatshirts",
+    "Underwear",
+    "Sportswear",
+    "Accessories"
+  ],
+  "Herren": [
+    "T-Shirts",
+    "Shirts",
+    "Jeans",
+    "Trousers",
+    "Shorts",
+    "Hoodies & Sweatshirts",
+    "Jackets",
+    "Suits",
+    "Underwear",
+    "Sportswear",
+    "Polos",
+    "Accessories"
+  ],
+  "Kinder": [
+    "Girls' Dresses",
+    "Girls' Tops",
+    "Boys' T-Shirts",
+    "Boys' Shirts",
+    "Jeans",
+    "Trousers",
+    "Shorts",
+    "Hoodies & Sweatshirts",
+    "Jackets",
+    "Sleepwear",
+    "Sportswear"
+  ],
+  "Beauty": [
+    "Skincare",
+    "Makeup",
+    "Haircare",
+    "Fragrance",
+    "Body Care",
+    "Lip Care",
+    "Accessories"
+  ],
+  "Home": [
+    "Home Decor",
+    "Kitchen",
+    "Bedding",
+    "Bathroom",
+    "Storage",
+    "Lighting",
+    "Furniture",
+    "Textiles"
+  ]
+}

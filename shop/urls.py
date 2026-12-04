@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
@@ -39,3 +40,14 @@ urlpatterns = [
     path("cart/items/", CartItemListView.as_view(), name="cart-item-list"),
     path("cart/items/<uuid:product_id>/", CartItemDetailView.as_view(), name="cart-item-detail"),
 ]
+
+# TEST ONLY: endpoints that delete users and orders, for the e2e tests. Only
+# registered when ENABLE_TEST_API=true (docker-compose.test.yml); see
+# shop/test_api.py.
+if settings.ENABLE_TEST_API:
+    from shop.test_api import TestUserOrdersView, TestUserView
+
+    urlpatterns += [
+        path("test/users/<str:email>/", TestUserView.as_view(), name="test-user"),
+        path("test/users/<str:email>/orders/", TestUserOrdersView.as_view(), name="test-user-orders"),
+    ]

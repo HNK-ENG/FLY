@@ -1,0 +1,59 @@
+# E2E test stack only. Runs alongside the dev stack (docker-compose.yml):
+# its own project name, its own database (fly_shop_test, in memory, so every
+# run starts empty and nothing is left behind), and the API on port 8001.
+# Started and removed by kelly-felder/e2e/run.sh:
+#   docker compose -f docker-compose.test.yml up -d --build --wait
+#   docker compose -f docker-compose.test.yml down -v --remove-orphans
+
+name: fly-test
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fly_shop_test
+      POSTGRES_USER: fly_test
+      POSTGRES_PASSWORD: fly_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fly_test -d fly_shop_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build: .
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_test_categories &&
+             python manage.py seed_test_products &&
+             python manage.py seed_test_user &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8001:8000"
+    environment:
+      DEBUG: "True"
+      SECRET_KEY: e2e-only-not-a-secret
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:30722,http://localhost:30723,http://localhost:30724
+      FRONTEND_BASE_URL: http://localhost:5173
+      POSTGRES_DB: fly_shop_test
+      POSTGRES_USER: fly_test
+      POSTGRES_PASSWORD: fly_test
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      THROTTLE_AUTH_SIGNUP: 10000/hour
+      THROTTLE_AUTH_LOGIN: 10000/hour
+      THROTTLE_AUTH_VERIFY: 10000/hour
+      ALLOW_TEST_SEED: "true"
+      ENABLE_TEST_API: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8000/api/categories/ > /dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy

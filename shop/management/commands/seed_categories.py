@@ -32,9 +32,12 @@ MAIN_CATEGORIES = {
 class Command(BaseCommand):
     help = "Seed the database with main categories and subcategories."
 
+    def get_categories(self):
+        return MAIN_CATEGORIES
+
     def handle(self, *args, **options):
         self.stdout.write("Seeding categories...")
-        for main_name, sub_names in MAIN_CATEGORIES.items():
+        for main_name, sub_names in self.get_categories().items():
             main_category, _ = MainProductCategory.objects.get_or_create(name=main_name)
             for sub_name in sub_names:
                 SubProductCategory.objects.get_or_create(

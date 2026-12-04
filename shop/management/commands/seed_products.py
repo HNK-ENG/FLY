@@ -20,17 +20,18 @@ REQUIRED_PRODUCT_FIELDS = {
 
 class Command(BaseCommand):
     help = "Load products from data/*.json into the product table."
+    data_dir = DATA_DIR
 
     def handle(self, *args, **options):
-        self.stdout.write(f"Loading products from {DATA_DIR}...")
+        self.stdout.write(f"Loading products from {self.data_dir}...")
         with transaction.atomic():
             products = self._seed_products()
         self.stdout.write(self.style.SUCCESS(f"Loaded {len(products)} product(s) successfully."))
 
     def _seed_products(self):
-        json_files = sorted(DATA_DIR.glob("*.json"))
+        json_files = sorted(self.data_dir.glob("*.json"))
         if not json_files:
-            raise CommandError(f"No JSON files found in {DATA_DIR}")
+            raise CommandError(f"No JSON files found in {self.data_dir}")
 
         all_products = []
         for json_file in json_files:
