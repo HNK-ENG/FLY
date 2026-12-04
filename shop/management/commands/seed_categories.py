@@ -4,8 +4,8 @@ from shop.models import MainProductCategory, SubProductCategory
 
 MAIN_CATEGORIES = {
     "Damen": [
-        "Frocks", "Tops & T-Shirts", "Jeans", "Denim", "Shorts", "Trousers",
-        "Skirts", "Blouses", "Hoodies & Sweatshirts", "Jackets", "Dresses",
+        "Dresses", "Jackets", "Tops & T-Shirts", "Jeans", "Denim", "Shorts", "Trousers",
+        "Skirts", "Blouses", "Hoodies & Sweatshirts",  
         "Underwear", "Sportswear", "Accessories",
     ],
     "Herren": [

@@ -203,3 +203,58 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity}x {self.product.name}"
+
+
+class Favorite(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+        db_column="userId",
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+        db_column="productId",
+    )
+    created_date = models.DateTimeField(auto_now_add=True, db_column="createdDate")
+
+    class Meta:
+        db_table = "favorite"
+        ordering = ["-created_date"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "product"], name="favorite_user_product_uniq"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} - {self.product}"
+
+
+class CartItem(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="cart_items",
+        db_column="userId",
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="cart_items",
+        db_column="productId",
+    )
+    quantity = models.PositiveIntegerField()
+    created_date = models.DateTimeField(auto_now_add=True, db_column="createdDate")
+
+    class Meta:
+        db_table = "cart_item"
+        ordering = ["created_date"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "product"], name="cart_item_user_product_uniq"),
+        ]
+
+    def __str__(self):
+        return f"{self.quantity}x {self.product} ({self.user})"

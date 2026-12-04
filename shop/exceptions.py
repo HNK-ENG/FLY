@@ -1,12 +1,23 @@
 from rest_framework import status
+from rest_framework.exceptions import AuthenticationFailed, NotAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
+
+from shop.authentication import TokenExpired
 
 
 def custom_exception_handler(exc, context):
     response = exception_handler(exc, context)
 
-    if response is not None:
+    if response is not None and isinstance(exc, (NotAuthenticated, AuthenticationFailed)):
+        # Auth failures get an error code, so the frontend can tell
+        # "log in again" (expired) apart from a missing or bad token.
+        response.status_code = status.HTTP_401_UNAUTHORIZED
+        response.data = {
+            "error": _auth_error_code(exc),
+            "message": _extract_message(response.data),
+        }
+    elif response is not None:
         response.data = {
             "error": True,
             "message": _extract_message(response.data),
@@ -14,6 +25,14 @@ def custom_exception_handler(exc, context):
         }
 
     return response
+
+
+def _auth_error_code(exc):
+    if isinstance(exc, TokenExpired):
+        return "token_expired"
+    if isinstance(exc, NotAuthenticated):
+        return "token_required"
+    return "invalid_token"
 
 
 def _extract_message(data):

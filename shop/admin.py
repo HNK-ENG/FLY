@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from shop.models import MainProductCategory, Order, OrderItem, Product, SubProductCategory, User
+from shop.models import CartItem, Favorite, MainProductCategory, Order, OrderItem, Product, SubProductCategory, User
 
 
 @admin.register(User)
@@ -46,3 +46,15 @@ class OrderItemAdmin(admin.ModelAdmin):
     list_display = ("id", "order", "product", "quantity", "price")
     list_filter = ("product",)
     search_fields = ("order__id", "product__name")
+
+
+@admin.register(Favorite)
+class FavoriteAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "product", "created_date")
+    search_fields = ("user__email", "product__name")
+
+
+@admin.register(CartItem)
+class CartItemAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "product", "quantity", "created_date")
+    search_fields = ("user__email", "product__name")

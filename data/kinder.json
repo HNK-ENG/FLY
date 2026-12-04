@@ -9,7 +9,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/04bdd573-78a9-4163-97de-a02e4a99525a.png"
+    "image_url": ""
   },
   {
     "name": "Girls Skinny Jeans",
@@ -21,7 +21,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/e2929bc2-8dd5-4f0e-a39e-ffb5ab2e6d6b.png"
+    "image_url": ""
   },
   {
     "name": "Kids Straight Leg Jeans",
@@ -33,7 +33,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/4bc95bd5-462b-4372-b09c-5d4b48632000.png"
+    "image_url": ""
   },
   {
     "name": "Boys Cargo Jeans",
@@ -45,7 +45,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/a6f5f239-c73c-4fc3-94af-27f91ae10fa6.png"
+    "image_url": ""
   },
   {
     "name": "Girls Ripped Jeans",
@@ -57,7 +57,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/217089d8-fab9-4907-aac9-0739cfba7adc.png"
+    "image_url": ""
   },
   {
     "name": "Toddler Stretch Jeans",
@@ -69,7 +69,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/29a07b40-4523-44ac-a873-4ec1e3baa19a.png"
+    "image_url": ""
   },
   {
     "name": "Kids Denim Overalls",
@@ -81,7 +81,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/377dd8d7-cd18-4319-9876-2d52dfa6bca9.png"
+    "image_url": ""
   },
   {
     "name": "Boys Regular Fit Jeans",
@@ -93,7 +93,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/480f8595-9353-473c-bbb8-ae124480fc17.png"
+    "image_url": ""
   },
   {
     "name": "Girls Bootcut Jeans",
@@ -105,7 +105,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/969fc58b-f25c-4738-a4e1-4129b1c279fb.png"
+    "image_url": ""
   },
   {
     "name": "Kids Jogger Jeans",
@@ -117,6 +117,6 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/kinder/7d99682c-6f8f-479f-998e-c6b446511761.png"
+    "image_url": ""
   }
 ]

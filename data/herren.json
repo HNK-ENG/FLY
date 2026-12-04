@@ -9,7 +9,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/49d323d5-b233-48ec-aac3-7d1bbc4a2a73.png"
+    "image_url": ""
   },
   {
     "name": "Regular Fit Jeans",
@@ -21,7 +21,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/48f5cf71-d1ba-49ec-97db-bdc355ebc40f.png"
+    "image_url": ""
   },
   {
     "name": "Straight Leg Jeans",
@@ -33,7 +33,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/2580eb6e-0147-444c-87c6-f2c559773bc3.png"
+    "image_url": ""
   },
   {
     "name": "Tapered Fit Jeans",
@@ -45,7 +45,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/d70eb513-3259-4443-8083-894f4d438373.png"
+    "image_url": ""
   },
   {
     "name": "Relaxed Fit Jeans",
@@ -57,7 +57,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/d14d835f-23e2-4050-bec1-21224b4dae2d.png"
+    "image_url": ""
   },
   {
     "name": "Distressed Denim Jeans",
@@ -69,7 +69,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/b8f6cebb-e513-4e1d-946c-1d464fdee09e.png"
+    "image_url": ""
   },
   {
     "name": "Stretch Denim Jeans",
@@ -81,7 +81,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/5f23c7c9-a59b-4f53-929f-7a34860f8573.png"
+    "image_url": ""
   },
   {
     "name": "Dark Wash Jeans",
@@ -93,7 +93,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/b1ff9122-aba0-49ac-bb28-825c354b24ff.png"
+    "image_url": ""
   },
   {
     "name": "Light Wash Jeans",
@@ -105,7 +105,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/5aca84ac-7e0e-4c2e-85ee-d8efa67bf14d.png"
+    "image_url": ""
   },
   {
     "name": "Cargo Jeans",
@@ -117,6 +117,6 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/herren/09997b08-3788-4ef3-b406-7f8d9b9d58da.png"
+    "image_url": ""
   }
 ]

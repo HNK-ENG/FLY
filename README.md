@@ -85,4 +85,14 @@ docker compose up
 
 Environment variables are loaded from `.env`. See `.env.example` for available options.
 
+`CORS_ALLOWED_ORIGINS` (comma-separated full origins) lists the browser
+frontends allowed to call the API cross-origin. It defaults to empty (no
+cross-origin access), so set it for local frontend dev, e.g.
+`CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4101`, and to the
+real frontend origin(s) in production.
+
+`FRONTEND_BASE_URL` is the frontend's base URL (default
+`http://localhost:5173`). The login and signup APIs use it to build the login
+link: `{FRONTEND_BASE_URL}/30724/login/verify?token=...&returnTo=...`.
+
 ## test

@@ -9,9 +9,9 @@ class StandardResultsSetPagination(PageNumberPagination):
 
 
 class ProductPagination(PageNumberPagination):
-    page_size = 40
+    page_size = 4
     page_size_query_param = None
-    max_page_size = 40
+    max_page_size = 4
 
     def get_paginated_response(self, data):
         return Response({

@@ -9,7 +9,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/67130a42-0731-4bc7-90c2-707725eba91f.png"
+    "image_url": ""
   },
   {
     "name": "Skinny Ankle Jeans",
@@ -21,7 +21,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/e1ecafe4-359f-4553-a701-b052ea46ddd4.png"
+    "image_url": ""
   },
   {
     "name": "Classic Straight Leg Jeans",
@@ -33,7 +33,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/a9e45ae7-7eec-4830-ba19-aa47d19cf157.png"
+    "image_url": ""
   },
   {
     "name": "Wide Leg Jeans",
@@ -45,7 +45,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/7046eb82-8bb8-499c-a15a-5d8d6a3bafe1.png"
+    "image_url": ""
   },
   {
     "name": "Bootcut Jeans",
@@ -57,7 +57,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/22f979b9-588d-4685-90df-1a59c5a856b5.png"
+    "image_url": ""
   },
   {
     "name": "Mom Jeans",
@@ -69,7 +69,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/2d4c65e6-9600-483a-86ca-40fd290614fc.png"
+    "image_url": ""
   },
   {
     "name": "Flare Jeans",
@@ -81,7 +81,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/f035da3a-3b0f-48a8-b86c-922ae1290bca.png"
+    "image_url": ""
   },
   {
     "name": "Cropped Straight Jeans",
@@ -93,7 +93,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/131b3555-a6bb-4e64-bd00-1e51d9b082d4.png"
+    "image_url": ""
   },
   {
     "name": "Distressed Boyfriend Jeans",
@@ -105,7 +105,7 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/6d5462dd-af10-4845-8406-b75d4062dfe2.png"
+    "image_url": ""
   },
   {
     "name": "Stretch Comfort Jeans",
@@ -117,6 +117,6 @@
     "is_deleted": false,
     "created_date": "2026-09-12T00:00:00Z",
     "updated_date": "2026-09-12T00:00:00Z",
-    "image_url": "https://nils-product-images.s3.eu-north-1.amazonaws.com/damen/fab12666-4f34-476f-b510-3519f39ad70b.png"
+    "image_url": ""
   }
 ]

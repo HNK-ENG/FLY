@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "corsheaders",
     "rest_framework",
     "rest_framework.authtoken",
     "django_filters",
@@ -30,6 +31,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Must stay above any middleware that can return a response (e.g.
+    # CommonMiddleware) so CORS headers are added to those responses too.
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -38,6 +42,16 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+# Browser frontends (the micro frontends) on other origins that may call this
+# API. Comma-separated full origins, e.g.
+# CORS_ALLOWED_ORIGINS=http://localhost:5173,https://shop.example.com
+# Empty by default so no cross-origin access is granted unless configured.
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
+
+# Base URL of the frontend. Used to build the login links sent to users,
+# e.g. FRONTEND_BASE_URL=https://shop.example.com (no trailing slash).
+FRONTEND_BASE_URL = env("FRONTEND_BASE_URL", default="http://localhost:5173").rstrip("/")
 
 ROOT_URLCONF = "config.urls"
 
@@ -96,10 +110,12 @@ REST_FRAMEWORK = {
         "shop.authentication.ExpiringTokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
+    # Overridable per environment, e.g. raised by docker-compose.test.yml so
+    # an e2e run isn't throttled. Dev and prod keep these defaults.
     "DEFAULT_THROTTLE_RATES": {
-        "auth_signup": "5/hour",
-        "auth_login": "10/hour",
-        "auth_verify": "20/hour",
+        "auth_signup": env("THROTTLE_AUTH_SIGNUP", default="5/hour"),
+        "auth_login": env("THROTTLE_AUTH_LOGIN", default="10/hour"),
+        "auth_verify": env("THROTTLE_AUTH_VERIFY", default="20/hour"),
     },
     "DEFAULT_PAGINATION_CLASS": "shop.pagination.StandardResultsSetPagination",
     "PAGE_SIZE": 20,

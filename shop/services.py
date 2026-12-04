@@ -65,15 +65,19 @@ def get_recommendations(product_ids: list[str] | None = None, limit: int | None 
     return list(queryset)
 
 
+def search_filter(query: str):
+    return (
+        Q(name__icontains=query)
+        | Q(description__icontains=query)
+        | Q(sub_category__name__icontains=query)
+        | Q(sub_category__main_category__name__icontains=query)
+    )
+
+
 def search_products(query: str):
     return (
         Product.objects.active()
-        .filter(
-            Q(name__icontains=query)
-            | Q(description__icontains=query)
-            | Q(sub_category__name__icontains=query)
-            | Q(sub_category__main_category__name__icontains=query)
-        )
+        .filter(search_filter(query))
         .select_related("sub_category__main_category")
         .distinct()
         .order_by("name")
